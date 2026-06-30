@@ -5,31 +5,12 @@ import { useEffect, useRef, useState } from "react";
 export default function TextScrollSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLHeadingElement>(null);
-  const cinematicsRef = useRef<HTMLSpanElement>(null);
   const [progress, setProgress] = useState(0);
-  const [startOffset, setStartOffset] = useState(0);
 
   // Smooth progress using lerp + rAF
   const rawProgress = useRef(0);
   const smoothProgress = useRef(0);
   const rafRef = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    const calculate = () => {
-      const text = textRef.current;
-      const word = cinematicsRef.current;
-      if (!text || !word) return;
-      const wordRect = word.getBoundingClientRect();
-      const viewportCenter = window.innerWidth / 2;
-      const wordCenter = wordRect.left + wordRect.width / 2;
-      const shiftPx = viewportCenter - wordCenter;
-      const shiftVw = (shiftPx / window.innerWidth) * 100;
-      setStartOffset(shiftVw);
-    };
-    setTimeout(calculate, 100);
-    window.addEventListener("resize", calculate);
-    return () => window.removeEventListener("resize", calculate);
-  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -60,18 +41,17 @@ export default function TextScrollSection() {
     };
   }, []);
 
-  // No easing function needed — lerp already smooths it
-  const slideDistance = 120;
-  const translateX = startOffset - progress * (Math.abs(startOffset) + slideDistance);
+  // Slide distance in vw
+  const slideDistance = 300;
+  const translateX = -progress * slideDistance;
 
   // Color inversion
   // black(0) → white(1) → black(0) → white(1) → black(0)
-  // Snaps at 0.2, 0.4, 0.6, 0.8
   const inv =
     progress < 0.2 ? 0 :
       progress < 0.4 ? 1 :
-        progress < 0.6 ? 0 :
-          progress < 0.8 ? 1 : 0;
+      progress < 0.6 ? 0 :
+      progress < 0.8 ? 1 : 0;
   const bgVal = Math.round(inv * 255);
   const textVal = Math.round((1 - inv) * 255);
   const bg = `rgb(${bgVal},${bgVal},${bgVal})`;
@@ -91,14 +71,15 @@ export default function TextScrollSection() {
           background: bg,
           display: "flex",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: "flex-start",
+          paddingLeft: "6vw",
         }}
       >
         <h2
           ref={textRef}
           style={{
             fontFamily: "'Arial', 'Helvetica Neue', sans-serif",
-            fontSize: "25vw",
+            fontSize: "clamp(3rem, 15vw, 15vw)",
             fontWeight: 300,
             color: textColor,
             margin: 0,
@@ -110,8 +91,8 @@ export default function TextScrollSection() {
             userSelect: "none",
           }}
         >
-          <span ref={cinematicsRef}>Cinematics</span>
-          {" "}Story Telling for Platform and Brands
+          <span>Cinematics</span>{" "}
+          Story Telling for Platform and Brands
         </h2>
 
         {/* Scroll hint */}
@@ -128,9 +109,6 @@ export default function TextScrollSection() {
             gap: "8px",
           }}
         >
-          <span style={{ fontFamily: "Arial, sans-serif", fontSize: "8px", letterSpacing: "0.22em", textTransform: "uppercase", color: textColor }}>
-
-          </span>
           <div style={{ width: "1px", height: "32px", background: textColor }} />
         </div>
       </div>

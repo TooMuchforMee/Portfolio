@@ -16,7 +16,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import { Navbar, Footer } from "@/components/layout";
+import { Footer } from "@/components/layout";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { siteConfig } from "@/lib/constants";
 
@@ -84,9 +84,6 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-
-          {/* ── Navigation ─────────────────────────────────────────────── */}
-          <Navbar />
 
           {/* ── Page Content ───────────────────────────────────────────── */}
           <main className="flex-1">
